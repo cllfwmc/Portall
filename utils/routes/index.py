@@ -3,6 +3,7 @@
 # External Imports
 from flask import Blueprint                     # For creating a blueprint
 from flask import render_template               # For rendering HTML templates
+from flask_login import login_required          # For login protection
 from flask import session                       # For storing session data
 
 # Local Imports
@@ -12,6 +13,7 @@ from utils.database import db, Port, Setting    # For accessing the database mod
 index_bp = Blueprint('index', __name__)
 
 @index_bp.route('/')
+@login_required
 def index():
     """
     Render the main index page of the application.

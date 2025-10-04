@@ -12,7 +12,7 @@ from .tags import tags_bp
 # Register Blueprints
 routes_bp = Blueprint('routes', __name__)
 routes_bp.register_blueprint(imports_bp)
-routes_bp.register_blueprint(index_bp)
+## routes_bp.register_blueprint(index_bp)  # 已直接注册到 app，不再嵌套
 routes_bp.register_blueprint(ports_bp)
 routes_bp.register_blueprint(settings_bp)
 routes_bp.register_blueprint(docker_bp)

@@ -4,11 +4,15 @@ import logging
 import os
 # External Imports
 from flask import Flask
+from flask_login import LoginManager
 from flask_migrate import Migrate
 # Local Imports
 from utils.database import init_db
 from utils.database.migrations import init_migrations
 from utils.routes import routes_bp
+from utils.routes.auth import bp as auth_bp
+from utils.routes.index import index_bp
+from utils.database.user import User
 
 # Setup logging
 logging.basicConfig(level=logging.DEBUG)
@@ -21,6 +25,11 @@ def create_app():
     """
     # Create the Flask app
     app = Flask(__name__)
+
+    # 初始化 flask-login
+    login_manager = LoginManager()
+    login_manager.login_view = 'auth.login'  # 登录视图端点，后续会实现
+    login_manager.init_app(app)
 
     # Environment variables - ensure database is in instance directory
     default_db_url = 'sqlite:////app/instance/portall.db'  # Absolute path to instance directory
@@ -38,9 +47,16 @@ def create_app():
     migrate = Migrate(app, db)
 
     # Register the routes blueprint
+    app.register_blueprint(index_bp)
     app.register_blueprint(routes_bp)
+    app.register_blueprint(auth_bp)
 
-    return app, db
+    # 用户加载回调
+    @login_manager.user_loader
+    def load_user(user_id):
+        return User.query.get(int(user_id))
+
+    return app, db, login_manager
 
 def init_or_migrate_db(app, db):
     """
@@ -55,8 +71,8 @@ def init_or_migrate_db(app, db):
     migration_manager = init_migrations(app, db)
     logging.info("Database initialization and migration completed.")
 
-# Create the app and get the db instance
-app, db = create_app()
+ # Create the app and get the db instance
+app, db, login_manager = create_app()
 
 # Initialize auto-scan threads
 def init_auto_scan_threads():
