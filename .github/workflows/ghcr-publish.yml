@@ -22,7 +22,7 @@ jobs:
       id: meta  
       uses: docker/metadata-action@v3  
       with:  
-        images: ghcr.io/need4swede/portall  
+        images: ghcr.io/cllfwmc/portall  
         tags: |  
           type=semver,pattern={{version}}  
           type=semver,pattern={{major}}.{{minor}}  
